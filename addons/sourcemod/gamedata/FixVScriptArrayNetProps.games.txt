@@ -6,6 +6,10 @@
 		{
 			"g_pServerClassHead"
 			{
+				"linux"
+				{
+					"signature"	"g_pServerClassHead"
+				}
 				"linux64"
 				{
 					"signature"	"g_pServerClassHead"
@@ -18,86 +22,110 @@
 			"g_pServerClassHead"
 			{
 				"library"	"server"
+				"linux"		"@g_pServerClassHead"
 				"linux64"	"@g_pServerClassHead"
 			}
 			"SendProxy_UtlVectorElement"
 			{
 				"library"	"server"
+				"linux"		"@_Z26SendProxy_UtlVectorElementPK8SendPropPKvS3_P8DVariantii"
 				"linux64"	"@_Z26SendProxy_UtlVectorElementPK8SendPropPKvS3_P8DVariantii"
 			}
 			"SendProxy_UtlVectorElement_DataTable"
 			{
 				"library"	"server"
+				"linux"		"@_Z36SendProxy_UtlVectorElement_DataTablePK8SendPropPKvS3_P20CSendProxyRecipientsi"
 				"linux64"	"@_Z36SendProxy_UtlVectorElement_DataTablePK8SendPropPKvS3_P20CSendProxyRecipientsi"
 			}
 			"SendProxy_UtlVectorLength"
 			{
 				"library"	"server"
+				"linux"		"@_Z25SendProxy_UtlVectorLengthPK8SendPropPKvS3_P8DVariantii"
 				"linux64"	"@_Z25SendProxy_UtlVectorLengthPK8SendPropPKvS3_P8DVariantii"
 			}
 			"SendProxy_LengthTable"
 			{
 				"library"	"server"
+				"linux"		"@_Z21SendProxy_LengthTablePK8SendPropPKvS3_P20CSendProxyRecipientsi"
 				"linux64"	"@_Z21SendProxy_LengthTablePK8SendPropPKvS3_P20CSendProxyRecipientsi"
 			}
 		}
 
 		"Offsets"
 		{
+			"PointerSize"
+			{
+				"linux"		"4"
+				"linux64"	"8"
+			}
 			"SendProp_Size"
 			{
+				"linux"		"80"
 				"linux64"	"128"
 			}
 			"SendProp_m_Type"
 			{
+				"linux"		"8"
 				"linux64"	"16"
 			}
 			"SendProp_m_pArrayProp"
 			{
+				"linux"		"24"
 				"linux64"	"32"
 			}
 			"SendProp_m_pVarName"
 			{
+				"linux"		"48"
 				"linux64"	"72"
 			}
 			"SendProp_m_Flags"
 			{
+				"linux"		"56"
 				"linux64"	"84"
 			}
 			"SendProp_m_ProxyFn"
 			{
+				"linux"		"60"
 				"linux64"	"88"
 			}
 			"SendProp_m_DataTableProxyFn"
 			{
+				"linux"		"64"
 				"linux64"	"96"
 			}
 			"SendProp_m_pDataTable"
 			{
+				"linux"		"68"
 				"linux64"	"104"
 			}
 			"SendProp_m_pExtraData"
 			{
+				"linux"		"76"
 				"linux64"	"120"
 			}
 			"SendTable_m_pProps"
 			{
+				"linux"		"0"
 				"linux64"	"0"
 			}
 			"SendTable_m_nProps"
 			{
+				"linux"		"4"
 				"linux64"	"8"
 			}
 			"SendTable_m_pNetTableName"
 			{
+				"linux"		"8"
 				"linux64"	"16"
 			}
 			"ServerClass_m_pTable"
 			{
+				"linux"		"4"
 				"linux64"	"8"
 			}
 			"ServerClass_m_pNext"
 			{
+				"linux"		"8"
 				"linux64"	"16"
 			}
 		}

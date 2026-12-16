@@ -28,6 +28,7 @@ public Plugin myinfo =
 #define MAX_TABLE_PROPS    4096
 
 // Layout of SendProp, SendTable and ServerClass (from the gamedata)
+int g_iPointerSize; // 4 on linux (i386), 8 on linux64
 int g_iSendPropSize;
 int g_iSendPropType;
 int g_iSendPropArrayProp;
@@ -65,6 +66,7 @@ public void OnPluginStart()
 	if (gd == null)
 		SetFailState("Could not load gamedata \"%s\"", GAMEDATA_FILE);
 
+	g_iPointerSize               = GetOffsetOrFail(gd, "PointerSize");
 	g_iSendPropSize              = GetOffsetOrFail(gd, "SendProp_Size");
 	g_iSendPropType              = GetOffsetOrFail(gd, "SendProp_m_Type");
 	g_iSendPropArrayProp         = GetOffsetOrFail(gd, "SendProp_m_pArrayProp");
@@ -79,6 +81,12 @@ public void OnPluginStart()
 	g_iSendTableNetTableName     = GetOffsetOrFail(gd, "SendTable_m_pNetTableName");
 	g_iServerClassTable          = GetOffsetOrFail(gd, "ServerClass_m_pTable");
 	g_iServerClassNext           = GetOffsetOrFail(gd, "ServerClass_m_pNext");
+
+	if (g_iPointerSize != 4 && g_iPointerSize != 8)
+	{
+		delete gd;
+		SetFailState("Invalid \"PointerSize\" %d in \"%s\" (expected 4 or 8)", g_iPointerSize, GAMEDATA_FILE);
+	}
 
 	g_aProxyUtlVectorElement          = GetMemSigOrFail(gd, "SendProxy_UtlVectorElement");
 	g_aProxyUtlVectorElementDataTable = GetMemSigOrFail(gd, "SendProxy_UtlVectorElement_DataTable");
@@ -101,7 +109,7 @@ int GetOffsetOrFail(GameData gd, const char[] sKey)
 	if (iOffset == -1)
 	{
 		delete gd;
-		SetFailState("Could not find offset \"%s\" in \"%s\" (only linux64 is supported)", sKey, GAMEDATA_FILE);
+		SetFailState("Could not find offset \"%s\" in \"%s\" (only linux and linux64 are supported)", sKey, GAMEDATA_FILE);
 	}
 	return iOffset;
 }
@@ -112,7 +120,7 @@ Address GetMemSigOrFail(GameData gd, const char[] sKey)
 	if (aAddress == Address_Null)
 	{
 		delete gd;
-		SetFailState("Could not find signature \"%s\" in \"%s\" (only linux64 is supported)", sKey, GAMEDATA_FILE);
+		SetFailState("Could not find signature \"%s\" in \"%s\" (only linux and linux64 are supported)", sKey, GAMEDATA_FILE);
 	}
 	return aAddress;
 }
@@ -194,7 +202,8 @@ void WalkSendTable(Address aTable, bool bArrayElements)
 			{
 				// Stale stack value copied by SendPropArray3 / array templates: nothing reads it but NetProps.
 				StoreToAddress(aProp + view_as<Address>(g_iSendPropExtraData), 0, NumberType_Int32, false);
-				StoreToAddress(aProp + view_as<Address>(g_iSendPropExtraData + 4), 0, NumberType_Int32, false);
+				if (g_iPointerSize == 8)
+					StoreToAddress(aProp + view_as<Address>(g_iSendPropExtraData + 4), 0, NumberType_Int32, false);
 				iCleared++;
 			}
 			else
@@ -241,9 +250,12 @@ bool IsUtlVectorProp(Address aProp, int iType)
 	return aProxy == g_aProxyUtlVectorElement || aProxy == g_aProxyUtlVectorLength;
 }
 
-// Tests a pointer-sized field without turning its value into an Address.
+// Tests a pointer-sized field (4 or 8 bytes) without turning its value into an Address.
 bool IsNullPointerAt(Address aField)
 {
+	if (g_iPointerSize == 4)
+		return LoadFromAddress(aField, NumberType_Int32) == 0;
+
 	return LoadFromAddress(aField, NumberType_Int32) == 0
 		&& LoadFromAddress(aField + view_as<Address>(4), NumberType_Int32) == 0;
 }

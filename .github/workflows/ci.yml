@@ -12,7 +12,7 @@ jobs:
         include:
           # SourceMod 1.13 only: the plugin reads 64-bit pointers with
           # LoadAddressFromAddress (virtual addresses, SM 1.13, alliedmodders/sourcemod#2226),
-          # which SourceMod 1.12 does not have. The gamedata is linux64 only.
+          # which SourceMod 1.12 does not have. The gamedata has linux64 and linux (i386) keys.
           # Pinned to 1.13.0.7427, the build our servers run (2026-11-11),
           # not the latest 1.13 snapshot. setup-sp names it "1.13.7427".
           - sm-version: "1.13.7427"
