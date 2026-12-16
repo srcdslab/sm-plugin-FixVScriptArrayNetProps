@@ -1,0 +1,105 @@
+"Games"
+{
+	"cstrike"
+	{
+		"Addresses"
+		{
+			"g_pServerClassHead"
+			{
+				"linux64"
+				{
+					"signature"	"g_pServerClassHead"
+				}
+			}
+		}
+
+		"Signatures"
+		{
+			"g_pServerClassHead"
+			{
+				"library"	"server"
+				"linux64"	"@g_pServerClassHead"
+			}
+			"SendProxy_UtlVectorElement"
+			{
+				"library"	"server"
+				"linux64"	"@_Z26SendProxy_UtlVectorElementPK8SendPropPKvS3_P8DVariantii"
+			}
+			"SendProxy_UtlVectorElement_DataTable"
+			{
+				"library"	"server"
+				"linux64"	"@_Z36SendProxy_UtlVectorElement_DataTablePK8SendPropPKvS3_P20CSendProxyRecipientsi"
+			}
+			"SendProxy_UtlVectorLength"
+			{
+				"library"	"server"
+				"linux64"	"@_Z25SendProxy_UtlVectorLengthPK8SendPropPKvS3_P8DVariantii"
+			}
+			"SendProxy_LengthTable"
+			{
+				"library"	"server"
+				"linux64"	"@_Z21SendProxy_LengthTablePK8SendPropPKvS3_P20CSendProxyRecipientsi"
+			}
+		}
+
+		"Offsets"
+		{
+			"SendProp_Size"
+			{
+				"linux64"	"128"
+			}
+			"SendProp_m_Type"
+			{
+				"linux64"	"16"
+			}
+			"SendProp_m_pArrayProp"
+			{
+				"linux64"	"32"
+			}
+			"SendProp_m_pVarName"
+			{
+				"linux64"	"72"
+			}
+			"SendProp_m_Flags"
+			{
+				"linux64"	"84"
+			}
+			"SendProp_m_ProxyFn"
+			{
+				"linux64"	"88"
+			}
+			"SendProp_m_DataTableProxyFn"
+			{
+				"linux64"	"96"
+			}
+			"SendProp_m_pDataTable"
+			{
+				"linux64"	"104"
+			}
+			"SendProp_m_pExtraData"
+			{
+				"linux64"	"120"
+			}
+			"SendTable_m_pProps"
+			{
+				"linux64"	"0"
+			}
+			"SendTable_m_nProps"
+			{
+				"linux64"	"8"
+			}
+			"SendTable_m_pNetTableName"
+			{
+				"linux64"	"16"
+			}
+			"ServerClass_m_pTable"
+			{
+				"linux64"	"8"
+			}
+			"ServerClass_m_pNext"
+			{
+				"linux64"	"16"
+			}
+		}
+	}
+}
