@@ -23,6 +23,10 @@ public Plugin myinfo =
 
 #define GAMEDATA_FILE      "FixVScriptArrayNetProps.games"
 
+// Sanity limits (CS:S has ~300 server classes; MAX_ARRAY_ELEMENTS is 2048 in dt_common.h)
+#define MAX_SERVER_CLASSES 4096
+#define MAX_TABLE_PROPS    4096
+
 // Layout of SendProp, SendTable and ServerClass (from the gamedata)
 int g_iSendPropSize;
 int g_iSendPropType;
@@ -44,6 +48,8 @@ Address g_aProxyUtlVectorElement;
 Address g_aProxyUtlVectorElementDataTable;
 Address g_aProxyUtlVectorLength;
 Address g_aProxyLengthTable;
+
+Address g_aServerClassHead;
 
 StringMap g_smVisitedTables;
 int g_iTables;
@@ -85,7 +91,8 @@ public void OnPluginStart()
 	if (aHead == Address_Null)
 		SetFailState("Could not find g_pServerClassHead in \"%s\"", GAMEDATA_FILE);
 
-	FixAllSendTables(LoadAddressFromAddress(aHead));
+	g_aServerClassHead = LoadAddressFromAddress(aHead);
+	FixAllSendTables();
 }
 
 int GetOffsetOrFail(GameData gd, const char[] sKey)
@@ -110,7 +117,10 @@ Address GetMemSigOrFail(GameData gd, const char[] sKey)
 	return aAddress;
 }
 
-void FixAllSendTables(Address aServerClass)
+// Never assign to an Address (int64) parameter: spcomp 1.13.0.7427 stores the new value over the
+// argument slot (which holds a pointer to the value) and the next read of the parameter throws
+// "Invalid memory access" (seen on MAPS TEST 2026-12-16). Work on locals and globals only.
+void FixAllSendTables()
 {
 	g_smVisitedTables = new StringMap();
 	g_iTables = 0;
@@ -121,11 +131,15 @@ void FixAllSendTables(Address aServerClass)
 	g_iUnexpected = 0;
 
 	int iClasses = 0;
-	while (aServerClass != Address_Null)
+	Address aServerClass = g_aServerClassHead;
+	while (aServerClass != Address_Null && iClasses < MAX_SERVER_CLASSES)
 	{
 		iClasses++;
-		WalkSendTable(LoadAddressFromAddress(aServerClass + view_as<Address>(g_iServerClassTable)), false);
-		aServerClass = LoadAddressFromAddress(aServerClass + view_as<Address>(g_iServerClassNext));
+		Address aTable = LoadAddressFromAddress(aServerClass + view_as<Address>(g_iServerClassTable));
+		WalkSendTable(aTable, false);
+
+		Address aNext = LoadAddressFromAddress(aServerClass + view_as<Address>(g_iServerClassNext));
+		aServerClass = aNext;
 	}
 
 	delete g_smVisitedTables;
@@ -152,6 +166,14 @@ void WalkSendTable(Address aTable, bool bArrayElements)
 	int iNumProps = LoadFromAddress(aTable + view_as<Address>(g_iSendTableNumProps), NumberType_Int32);
 	if (aProps == Address_Null || iNumProps <= 0)
 		return;
+
+	if (iNumProps > MAX_TABLE_PROPS)
+	{
+		char sTable[64];
+		ReadCString(LoadAddressFromAddress(aTable + view_as<Address>(g_iSendTableNetTableName)), sTable, sizeof(sTable));
+		LogError("Skipped table %s: %d props, not a valid send table (wrong gamedata?)", sTable, iNumProps);
+		return;
+	}
 
 	int iCleared = 0;
 	for (int i = 0; i < iNumProps; i++)
