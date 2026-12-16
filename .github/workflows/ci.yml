@@ -78,11 +78,15 @@ jobs:
       (startsWith(github.ref, 'refs/tags/') || github.ref == 'refs/heads/master' || github.ref == 'refs/heads/main')
     runs-on: ubuntu-latest
     steps:
+      # download-artifact v8 extracts a single matching artifact straight into
+      # `path`, without a per-artifact folder (release run of 2026-12-16 failed
+      # with "artifacts/package-sm*/: Cannot open"). Download each artifact by
+      # name into its own folder so the Package loop sees artifacts/package-sm*/.
       - name: Download artifacts
         uses: actions/download-artifact@v8
         with:
-          pattern: package-sm*
-          path: artifacts
+          name: package-sm1.13
+          path: artifacts/package-sm1.13
 
       - name: Versioning
         run: |
